@@ -1,0 +1,230 @@
+-- Limpiar menús antiguos para evitar que se bugee la interfaz
+for _, viejo in pairs(game.Players.LocalPlayer:WaitForChild("PlayerGui"):GetChildren()) do
+    if viejo.Name == "NeedohTowerGUI" or viejo.Name == "NeedohKeyGUI" then viejo:Destroy() end
+end
+
+local LocalPlayer = game.Players.LocalPlayer
+local intentosRestantes = 3
+local claveCorrecta = "50LOL"
+
+-- =======================================================
+-- 1. CREAR EL SISTEMA DE CONTRASEÑA (KEY SYSTEM INTERFACE)
+-- =======================================================
+local KeyGui = Instance.new("ScreenGui")
+KeyGui.Name = "NeedohKeyGUI"
+KeyGui.ResetOnSpawn = false
+KeyGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 320, 0, 200)
+MainFrame.Position = UDim2.new(0.5, -160, 0.5, -100) -- Centrado en la pantalla del iPhone
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(139, 0, 139)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = KeyGui
+
+local CornerMain = Instance.new("UICorner")
+CornerMain.CornerRadius = UDim.new(0, 12)
+CornerMain.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "SISTEMA DE SEGURIDAD"
+Title.Font = Enum.Font.SourceSansBold
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.BackgroundTransparency = 1
+Title.Parent = MainFrame
+
+local IntentosLabel = Instance.new("TextLabel")
+IntentosLabel.Size = UDim2.new(1, 0, 0, 20)
+IntentosLabel.Position = UDim2.new(0, 0, 0, 35)
+IntentosLabel.Text = "Intentos restantes: " .. intentosRestantes
+IntentosLabel.Font = Enum.Font.SourceSans
+IntentosLabel.TextColor3 = Color3.fromRGB(255, 69, 0)
+IntentosLabel.TextSize = 14
+IntentosLabel.BackgroundTransparency = 1
+IntentosLabel.Parent = MainFrame
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Size = UDim2.new(0, 240, 0, 40)
+KeyInput.Position = UDim2.new(0.5, -120, 0, 70)
+KeyInput.PlaceholderText = "Introduce la Clave de Acceso..."
+KeyInput.Text = ""
+KeyInput.Font = Enum.Font.SourceSans
+KeyInput.TextSize = 16
+KeyInput.TextColor3 = Color3.fromRGB(0, 0, 0)
+KeyInput.BackgroundColor3 = Color3.fromRGB(240, 240, 240)
+KeyInput.Parent = MainFrame
+
+local CornerInput = Instance.new("UICorner")
+CornerInput.CornerRadius = UDim.new(0, 6)
+CornerInput.Parent = KeyInput
+
+local CheckButton = Instance.new("TextButton")
+CheckButton.Size = UDim2.new(0, 160, 0, 40)
+CheckButton.Position = UDim2.new(0.5, -80, 0, 130)
+CheckButton.Text = "VERIFICAR"
+CheckButton.Font = Enum.Font.SourceSansBold
+CheckButton.TextSize = 16
+CheckButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CheckButton.BackgroundColor3 = Color3.fromRGB(139, 0, 139)
+CheckButton.Parent = MainFrame
+
+local CornerBtn = Instance.new("UICorner")
+CornerBtn.CornerRadius = UDim.new(0, 8)
+CornerBtn.Parent = CheckButton
+
+
+-- =======================================================
+-- 2. FUNCIÓN PARA CARGAR EL SCRIPT COMPLETO (SI PASA LA KEY)
+-- =======================================================
+local function IniciarScriptPro()
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "NeedohTowerGUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    local miPosicionExacta = nil
+    local autoFarmActivo = false
+    local autoWinActivo = false
+
+    local function crearBotonPro(texto, color, pos)
+        local boton = Instance.new("TextButton")
+        boton.Parent = ScreenGui
+        boton.Size = UDim2.new(0, 110, 0, 40)
+        boton.Position = pos
+        boton.Font = Enum.Font.SourceSansBold
+        boton.Text = texto
+        boton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        boton.BackgroundColor3 = color
+        boton.TextSize = 13
+        boton.Active = true
+        boton.Draggable = true
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 8)
+        corner.Parent = boton
+        return boton
+    end
+
+    local SetButton = crearBotonPro("1. MARCAR AQUÍ", Color3.fromRGB(46, 139, 87), UDim2.new(0.5, -230, 0, 20))
+    local TpButton = crearBotonPro("2. TELEPORT", Color3.fromRGB(178, 34, 34), UDim2.new(0.5, -115, 0, 20))
+    local AutoButton = crearBotonPro("AUTO TP: OFF", Color3.fromRGB(218, 165, 32), UDim2.new(0.5, 0, 0, 20))
+    local AutoWinButton = crearBotonPro("AUTO WIN: OFF", Color3.fromRGB(139, 0, 139), UDim2.new(0.5, 115, 0, 20))
+
+    SetButton.MouseButton1Click:Connect(function()
+        local character = LocalPlayer.Character
+        local hrp = character and character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            miPosicionExacta = hrp.CFrame
+            SetButton.Text = "¡GUARDADO! ✔"
+            task.wait(0.3)
+            SetButton.Text = "1. MARCAR AQUÍ"
+        end
+    end)
+
+    TpButton.MouseButton1Click:Connect(function()
+        local character = LocalPlayer.Character
+        local hrp = character and character:FindFirstChild("HumanoidRootPart")
+        if hrp and miPosicionExacta then hrp.CFrame = miPosicionExacta end
+    end)
+
+    AutoButton.MouseButton1Click:Connect(function()
+        if not miPosicionExacta then
+            AutoButton.Text = "¡Marca primero!"
+            task.wait(0.5)
+            AutoButton.Text = "AUTO TP: OFF"
+            return
+        end
+        autoFarmActivo = not autoFarmActivo
+        if autoFarmActivo then
+            autoWinActivo = false
+            AutoWinButton.Text = "AUTO WIN: OFF"
+            AutoWinButton.BackgroundColor3 = Color3.fromRGB(139, 0, 139)
+            AutoButton.Text = "AUTO TP: ON 🔥"
+            AutoButton.BackgroundColor3 = Color3.fromRGB(50, 205, 50)
+        else
+            AutoButton.Text = "AUTO TP: OFF"
+            AutoButton.BackgroundColor3 = Color3.fromRGB(218, 165, 32)
+        end
+    end)
+
+    AutoWinButton.MouseButton1Click:Connect(function()
+        autoWinActivo = not autoWinActivo
+        if autoWinActivo then
+            autoFarmActivo = false
+            AutoButton.Text = "AUTO TP: OFF"
+            AutoButton.BackgroundColor3 = Color3.fromRGB(218, 165, 32)
+            AutoWinButton.Text = "RAPID WIN... ⚡"
+            AutoWinButton.BackgroundColor3 = Color3.fromRGB(50, 205, 50)
+        else
+            AutoWinButton.Text = "AUTO WIN: OFF"
+            AutoWinButton.BackgroundColor3 = Color3.fromRGB(139, 0, 139)
+        end
+    end)
+
+    task.spawn(function()
+        while true do
+            task.wait(0.4)
+            if autoFarmActivo and miPosicionExacta then
+                local character = LocalPlayer.Character
+                local hrp = character and character:FindFirstChild("HumanoidRootPart")
+                if hrp then hrp.CFrame = miPosicionExacta end
+            elseif autoWinActivo then
+                local character = LocalPlayer.Character
+                local hrp = character and character:FindFirstChild("HumanoidRootPart")
+                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                if hrp and humanoid then
+                    local objetivoPlaca = nil
+                    for _, desc in pairs(workspace:GetDescendants()) do
+                        if desc:IsA("TextLabel") and desc.Text:find("Finish!") then
+                            local piezaPadre = desc:FindFirstAncestorOfClass("Part") or desc:FindFirstAncestorOfClass("MeshPart")
+                            if piezaPadre and piezaPadre.Name ~= "Leaderboard" then
+                                objetivoPlaca = piezaPadre
+                                break
+                            end
+                        end
+                    end
+                    if objetivoPlaca then
+                        hrp.CFrame = objetivoPlaca.CFrame + Vector3.new(0, 1.5, 0)
+                    else
+                        hrp.CFrame = CFrame.new(18, 122, -45)
+                    end
+                    humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                    hrp.CFrame = hrp.CFrame * CFrame.new(0, 0, -0.4)
+                    task.wait(0.02)
+                    hrp.CFrame = hrp.CFrame * CFrame.new(0, 0, 0.4)
+                end
+            end
+        end
+    end)
+end
+
+
+-- =======================================================
+-- 3. LÓGICA DE CONTROL DEL BOTÓN DE VERIFICACIÓN
+-- =======================================================
+CheckButton.MouseButton1Click:Connect(function()
+    if KeyInput.Text == claveCorrecta then
+        -- Desvanece el panel de clave y activa las opciones Pro
+        KeyGui:Destroy()
+        IniciarScriptPro()
+    else
+        intentosRestantes = intentosRestantes - 1
+        IntentosLabel.Text = "Intentos restantes: " .. intentosRestantes
+        KeyInput.Text = ""
+        
+        if intentosRestantes <= 0 then
+            -- Expulsión del servidor inmediata al fallar 3 veces
+            LocalPlayer:Kick("Contraseña incorrecta. Has sido expulsado del servidor por seguridad.")
+        else
+            CheckButton.Text = "¡INCORRECTA!"
+            CheckButton.BackgroundColor3 = Color3.fromRGB(178, 34, 34)
+            task.wait(1)
+            CheckButton.Text = "VERIFICAR"
+            CheckButton.BackgroundColor3 = Color3.fromRGB(139, 0, 139)
+        end
+    end
+end)
